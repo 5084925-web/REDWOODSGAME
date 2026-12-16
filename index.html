@@ -91,7 +91,6 @@
 </head>
 <body>
 
-  <!-- TOP UTILITY BAR -->
   <div id="topBar">
     <div><strong>COINS: <span id="coinDisplay">50</span></strong> | <span style="color:#aaa; font-size:12px;">SKIN: <span id="topSkinDisplay">Survivor</span></span></div>
     <div>
@@ -101,7 +100,6 @@
     </div>
   </div>
 
-  <!-- IN-GAME HUD -->
   <div id="hud">
     <div id="hudTitle" style="color:#ff6666; font-weight:bold;">ASYLUM - LEVEL 1</div>
     <div id="hudGoal">Keycards: 0/3</div>
@@ -110,7 +108,6 @@
   </div>
   <div id="controlsHint">WASD: Move | Mouse: Look | CTRL: Crouch (Silent) | SHIFT: Sprint | F: Flash Pulse</div>
 
-  <!-- NIGHT SHIFT CAMERA & DOOR PANEL -->
   <div id="nightShiftUI">
     <button id="cam0Btn" class="active">OFFICE VIEW</button>
     <button id="cam1Btn">CAM 1: WEST HALL</button>
@@ -121,7 +118,6 @@
     <button id="lureBtn">AUDIO LURE</button>
   </div>
 
-  <!-- 1. MAIN CAMPAIGN SELECT SCREEN -->
   <div id="hubScreen" class="screen">
     <h1>NIGHTMARE ANTHOLOGY</h1>
     <p class="subtitle">Select a 3-level horror campaign. Collect coins inside levels and earn completion rewards to unlock character skins and gear upgrades.</p>
@@ -173,7 +169,6 @@
     </div>
   </div>
 
-  <!-- 2. INTRO CUTSCENE SCREEN -->
   <div id="cutsceneScreen" class="screen hidden">
     <div class="letterbox-top"></div>
     <div class="panel" style="z-index:27; background:#0c0404;">
@@ -188,7 +183,6 @@
     <div class="letterbox-bottom"></div>
   </div>
 
-  <!-- 3. CHARACTER SKINS SCREEN -->
   <div id="skinsScreen" class="screen hidden">
     <div class="panel">
       <h2 style="color:#00ffff; margin-top:0;">CHARACTER SKINS</h2>
@@ -198,7 +192,6 @@
     </div>
   </div>
 
-  <!-- 4. GLOBAL GEAR SHOP -->
   <div id="shopScreen" class="screen hidden">
     <div class="panel">
       <h2 style="color:#ffcc00; margin-top:0;">GLOBAL SURVIVAL SHOP</h2>
@@ -208,7 +201,6 @@
     </div>
   </div>
 
-  <!-- 5. LEVEL COMPLETE / GAME OVER SCREEN -->
   <div id="endScreen" class="screen hidden">
     <h1 id="endTitle">LEVEL COMPLETE</h1>
     <p id="endMsg" class="subtitle">You survived.</p>
@@ -216,3 +208,12 @@
       <button id="nextLvlBtn" class="hidden" style="border-color:#44ff44;">NEXT LEVEL</button>
       <button id="retryBtn">PLAY AGAIN</button>
       <button id="endHubBtn">CAMPAIGN SELECT</button>
+    </div>
+  </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script>
+    let save = JSON.parse(localStorage.getItem('nightmareCampaignSaveV5')) || {
+      coins: 50,
+      equippedSkin: 'Survivor',
+      unlockedSkins: ['Survivor'],
