@@ -1,230 +1,217 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Welcome to the Red Woods</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Georgia', serif; }
-  body, html { width: 100%; height: 100%; overflow: hidden; background: #0a0000; color: #ffdddd; }
+  <meta charset="UTF-8" />
+  <title>NIGHTMARE ANTHOLOGY | 3D Horror Campaigns</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #050505; font-family: 'Courier New', monospace; color: #e6e6e6; user-select: none; }
 
-  /* TITLE SCREEN (Uses title.png in your GitHub repo) */
-  #title-screen {
-    position: fixed; inset: 0;
-    background: #1a0000 url('title.png') no-repeat center center;
-    background-size: 100% 100%;
-    z-index: 10;
-  }
+    /* TOP BAR & HUD */
+    #topBar {
+      position: absolute; top: 0; left: 0; right: 0; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      z-index: 30; pointer-events: none;
+    }
+    #topBar button { pointer-events: auto; padding: 6px 12px; font-size: 12px; margin-left: 6px; }
 
-  /* POLISHED CLICKABLE BUTTONS OVER YOUR IMAGE */
-  .hotspot {
-    position: absolute; cursor: pointer;
-    border-radius: 12px; transition: transform 0.12s, box-shadow 0.2s, background 0.2s;
-  }
-  .hotspot:hover { background: rgba(255, 0, 0, 0.2); box-shadow: 0 0 22px rgba(255, 30, 30, 0.85); transform: scale(1.04); }
-  .hotspot:active { transform: scale(0.92); }
+    #hud {
+      position: absolute; top: 52px; left: 20px; pointer-events: none;
+      line-height: 1.7; text-shadow: 2px 2px 3px #000; display: none; z-index: 20; font-size: 15px;
+    }
+    #noiseBarWrap {
+      width: 160px; height: 10px; border: 1px solid #888; background: #111; margin-top: 4px; display: none;
+    }
+    #noiseBar { height: 100%; width: 10%; background: #44ff44; transition: width 0.1s, background 0.1s; }
 
-  #btn-music      { top: 2.5%; left: 0.8%; width: 21.5%; height: 8.5%; }
-  #btn-settings   { top: 2.5%; left: 23.2%; width: 14.5%; height: 8.5%; }
-  #btn-fullscreen { top: 13%;  left: 0.8%; width: 19.5%; height: 8.5%; }
-  #btn-play       { top: 47%;  left: 32%;  width: 30%;   height: 11.5%; }
-  #btn-shop       { top: 72%;  left: 3.5%; width: 15%;   height: 10%; }
-  #btn-chars      { top: 72%;  left: 22.5%;width: 28%;   height: 10%; }
-  #btn-quests     { top: 72%;  left: 53.5%;width: 19%;   height: 10%; }
-  #btn-sudie      { top: 72%;  left: 75.5%;width: 21%;   height: 10%; }
+    #controlsHint {
+      position: absolute; bottom: 15px; left: 20px; pointer-events: none;
+      color: #999; font-size: 13px; text-shadow: 1px 1px 2px #000; display: none; z-index: 20;
+    }
 
-  /* POPUP WINDOWS */
-  .modal {
-    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
-    z-index: 50; align-items: center; justify-content: center;
-  }
-  .modal-box {
-    background: #1c0404; border: 3px solid #990000; border-radius: 14px;
-    padding: 25px; width: 460px; max-width: 92%; text-align: center;
-    box-shadow: 0 0 40px #ff000066; animation: popIn 0.18s ease-out;
-  }
-  @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .modal-box h2 { color: #ff3b3b; margin-bottom: 12px; font-size: 26px; }
-  .modal-box p { margin-bottom: 14px; line-height: 1.45; font-size: 16px; }
-  .ui-btn {
-    background: #5c0000; color: #fff; border: 2px solid #ff3b3b;
-    padding: 10px 20px; margin: 6px; border-radius: 8px; cursor: pointer;
-    font-size: 16px; transition: transform 0.1s, background 0.2s, box-shadow 0.2s;
-  }
-  .ui-btn:hover { background: #940000; transform: scale(1.06); box-shadow: 0 0 12px #ff3b3b; }
-  .ui-btn:active { transform: scale(0.92); }
-  input {
-    padding: 10px; width: 82%; border-radius: 6px; border: 2px solid #8a0000;
-    background: #0d0000; color: #fff; font-size: 16px; margin-bottom: 10px; text-align: center;
-  }
+    /* NIGHT SHIFT OFFICE UI */
+    #nightShiftUI {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: none; gap: 10px; flex-wrap: wrap; justify-content: center;
+      background: rgba(10, 12, 10, 0.9); border: 2px solid #3a5a3a; padding: 12px 18px; z-index: 25;
+    }
+    #nightShiftUI button { background: #162616; border-color: #4a8a4a; color: #aaffaa; padding: 8px 14px; font-size: 13px; }
+    #nightShiftUI button.active { background: #2e5c2e; border-color: #aaffaa; color: #fff; }
+    #nightShiftUI button.doorClosed { background: #661111; border-color: #ff4444; color: #ffcccc; }
 
-  /* IN-GAME HUD */
-  #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-  #top-controls {
-    pointer-events: auto; position: absolute; top: 15px; right: 15px; display: flex; gap: 8px;
-  }
-  .hud-btn {
-    background: #4a0000; color: white; border: 2px solid #ff2a2a;
-    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px;
-    transition: transform 0.1s, background 0.2s;
-  }
-  .hud-btn:hover { background: #850000; transform: scale(1.05); }
-  .hud-btn:active { transform: scale(0.92); }
-  #status-bar {
-    position: absolute; top: 15px; left: 15px; background: rgba(20,0,0,0.82);
-    padding: 10px 15px; border-radius: 8px; border: 1px solid #900; font-size: 14px; line-height: 1.5;
-  }
-  #story-banner {
-    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
-    background: rgba(12, 0, 0, 0.9); border: 2px solid #a00; padding: 12px 22px;
-    border-radius: 10px; max-width: 85%; text-align: center; font-size: 16px;
-  }
-  #controls-hint {
-    position: absolute; bottom: 85px; left: 15px; background: rgba(0,0,0,0.65);
-    padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #ffaaaa;
-  }
-  #crosshair {
-    position: absolute; top: 50%; left: 50%; width: 8px; height: 8px;
-    background: rgba(255,255,255,0.7); border-radius: 50%; transform: translate(-50%, -50%);
-  }
-</style>
+    /* SCREENS */
+    .screen {
+      position: absolute; inset: 0; background: radial-gradient(circle at center, #160707 0%, #030303 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; z-index: 25;
+    }
+    .hidden { display: none !important; }
+    h1 { font-size: 36px; color: #d92626; text-shadow: 0 0 18px #660000; margin: 0 0 8px 0; letter-spacing: 3px; }
+    .subtitle { color: #998888; margin-bottom: 22px; max-width: 680px; line-height: 1.5; }
+
+    .game-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px; max-width: 900px; width: 95%; margin-bottom: 20px;
+    }
+    .game-card {
+      background: #120909; border: 2px solid #4d1919; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+      transition: 0.2s;
+    }
+    .game-card:hover { border-color: #d92626; transform: translateY(-3px); }
+    .game-card h3 { margin: 0 0 6px 0; color: #ffcccc; font-size: 17px; }
+    .badge { display: inline-block; font-size: 11px; background: #331111; color: #ffcc00; padding: 3px 7px; margin-bottom: 10px; border: 1px solid #662222; }
+    .game-card p { font-size: 12px; color: #aaa; line-height: 1.5; margin: 0 0 16px 0; }
+
+    .lvl-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lvl-btns button { flex: 1; padding: 8px 6px; font-size: 12px; }
+
+    button {
+      padding: 11px 20px; font-size: 14px; font-family: inherit; font-weight: bold;
+      cursor: pointer; background: #4a0e0e; color: #fff; border: 2px solid #992626;
+      text-transform: uppercase; transition: 0.15s;
+    }
+    button:hover:not(:disabled) { background: #7a1616; border-color: #ff4d4d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .panel { background: #110808; border: 2px solid #591818; padding: 22px; max-width: 760px; width: 95%; }
+  </style>
 </head>
 <body>
 
-<!-- TITLE SCREEN -->
-<div id="title-screen">
-  <div id="btn-music" class="hotspot" title="Toggle Scary Music"></div>
-  <div id="btn-settings" class="hotspot" title="Settings & Admin Code"></div>
-  <div id="btn-fullscreen" class="hotspot" title="Full Screen"></div>
-  <div id="btn-play" class="hotspot" title="Play Story"></div>
-  <div id="btn-shop" class="hotspot" title="Shop"></div>
-  <div id="btn-chars" class="hotspot" title="Characters"></div>
-  <div id="btn-quests" class="hotspot" title="Quests"></div>
-  <div id="btn-sudie" class="hotspot" title="Sudie Halls"></div>
-</div>
-
-<!-- IN-GAME HUD -->
-<div id="hud">
-  <div id="status-bar">
-    <b>Coins:</b> <span id="coin-count">50</span> | <b>Checkpoints:</b> <span id="cp-count">0/3</span><br>
-    <b>State:</b> <span id="player-state">Walking</span> | <b>Weapon:</b> <span id="weapon-name">Flashlight</span>
+  <!-- TOP UTILITY BAR -->
+  <div id="topBar">
+    <div><strong>HORROR TOKENS: <span id="tokenDisplay">50</span></strong></div>
+    <div>
+      <button id="audioBtn">AUDIO: OFF</button>
+      <button id="fsBtn">FULL SCREEN</button>
+      <button id="homeBtn" class="hidden">CAMPAIGN SELECT</button>
+    </div>
   </div>
-  <div id="top-controls">
-    <button class="hud-btn" id="hud-fs-btn">FULL SCREEN</button>
-    <button class="hud-btn" id="pause-btn">PAUSE (P)</button>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud">
+    <div id="hudTitle" style="color:#ff6666; font-weight:bold;">ASYLUM - LEVEL 1</div>
+    <div id="hudGoal">Keycards: 0/3</div>
+    <div id="hudSub">State: Walking</div>
+    <div id="noiseBarWrap"><div id="noiseBar"></div></div>
   </div>
-  <div id="controls-hint">
-    <b>WASD:</b> Move | <b>Left/Right Arrows or Mouse:</b> Turn | <b>C:</b> Crouch (Silent)<br>
-    <b>E:</b> Hide in Bush / Climb Tree | <b>F:</b> Use Weapon / Stun Monster
+  <div id="controlsHint">WASD: Move | Mouse: Look | CTRL: Crouch (Silent) | SHIFT: Sprint (Loud) | F: Flash Pulse</div>
+
+  <!-- NIGHT SHIFT CAMERA & DOOR PANEL -->
+  <div id="nightShiftUI">
+    <button id="cam0Btn" class="active" onclick="switchCam(0)">OFFICE VIEW</button>
+    <button id="cam1Btn" onclick="switchCam(1)">CAM 1: WEST HALL</button>
+    <button id="cam2Btn" onclick="switchCam(2)">CAM 2: EAST HALL</button>
+    <button id="cam3Btn" onclick="switchCam(3)">CAM 3: STORAGE</button>
+    <button id="leftDoorBtn" onclick="toggleDoor('left')">LEFT DOOR: OPEN</button>
+    <button id="rightDoorBtn" onclick="toggleDoor('right')">RIGHT DOOR: OPEN</button>
+    <button id="lureBtn" onclick="triggerLure()">AUDIO LURE</button>
   </div>
-  <div id="crosshair"></div>
-  <div id="story-banner">Welcome to The Red Woods...</div>
-</div>
 
-<!-- POPUP MODAL -->
-<div id="modal" class="modal">
-  <div class="modal-box" id="modal-content"></div>
-</div>
+  <!-- 1. MAIN CAMPAIGN SELECT SCREEN -->
+  <div id="hubScreen" class="screen">
+    <h1>NIGHTMARE ANTHOLOGY</h1>
+    <p class="subtitle">Choose which 3-level horror campaign you want to play. Earn Horror Tokens in any level set to upgrade your gear across the whole game.</p>
 
-<script src="https://cloudflare.com"></script>
-<script>
-  // SAVE & GAME STATE
-  let coins = parseInt(localStorage.getItem('rw_coins') || '50');
-  let unlockedSecret = localStorage.getItem('rw_secret') === 'true';
-  let equippedWeapon = localStorage.getItem('rw_weapon') || 'Flashlight';
-  let selectedSkin = localStorage.getItem('rw_skin') || 'Jim';
-  let musicOn = false;
-  let audioCtx = null;
-  let droneOsc = null;
-  let isPaused = false;
-  let gameActive = false;
-  let sudieMode = false;
-  let checkpointsReached = 0;
+    <div class="game-grid">
+      <!-- SET 1: ASYLUM -->
+      <div class="game-card">
+        <div>
+          <h3>SET 1: ABANDONED ASYLUM</h3>
+          <div class="badge" id="asylumBadge">UNLOCKED: LEVEL 1 / 3</div>
+          <p>Stealth horror in dark hospital wings. Collect keycards and crouch (CTRL) so the blind Stalkers don't hear your footsteps.</p>
+        </div>
+        <div class="lvl-btns">
+          <button onclick="launchCampaign('asylum', 1)">LVL 1</button>
+          <button id="asylumL2" onclick="launchCampaign('asylum', 2)">LVL 2</button>
+          <button id="asylumL3" onclick="launchCampaign('asylum', 3)">LVL 3</button>
+        </div>
+      </div>
 
-  function saveProgress() {
-    localStorage.setItem('rw_coins', coins);
-    localStorage.setItem('rw_secret', unlockedSecret);
-    localStorage.setItem('rw_weapon', equippedWeapon);
-    localStorage.setItem('rw_skin', selectedSkin);
-  }
+      <!-- SET 2: BACKROOMS -->
+      <div class="game-card">
+        <div>
+          <h3>SET 2: BACKROOMS MAZE</h3>
+          <div class="badge" id="backroomsBadge">UNLOCKED: LEVEL 1 / 3</div>
+          <p>Navigate shifting liminal labyrinths—from Yellow Lobby to Red Ruin—and find the glowing Exit Ladder before entities corner you.</p>
+        </div>
+        <div class="lvl-btns">
+          <button onclick="launchCampaign('backrooms', 1)">LVL 1</button>
+          <button id="backroomsL2" onclick="launchCampaign('backrooms', 2)">LVL 2</button>
+          <button id="backroomsL3" onclick="launchCampaign('backrooms', 3)">LVL 3</button>
+        </div>
+      </div>
 
-  // CLICK SOUND EFFECT
-  function playClick() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(190, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + 0.08);
-  }
+      <!-- SET 3: NIGHT SHIFT -->
+      <div class="game-card">
+        <div>
+          <h3>SET 3: NIGHT SHIFT SECURITY</h3>
+          <div class="badge" id="nightshiftBadge">UNLOCKED: NIGHT 1 / 3</div>
+          <p>Survive 3 escalating nights in the security control room. Watch 3D cameras, seal blast doors, and use audio lures until 6:00 AM.</p>
+        </div>
+        <div class="lvl-btns">
+          <button onclick="launchCampaign('nightshift', 1)">NIGHT 1</button>
+          <button id="nightshiftL2" onclick="launchCampaign('nightshift', 2)">NIGHT 2</button>
+          <button id="nightshiftL3" onclick="launchCampaign('nightshift', 3)">NIGHT 3</button>
+        </div>
+      </div>
+    </div>
 
-  function toggleMusic() {
-    playClick();
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    musicOn = !musicOn;
-    if (musicOn && !droneOsc) {
-      droneOsc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      droneOsc.type = 'sawtooth';
-      droneOsc.frequency.value = 46;
-      g.gain.value = 0.04;
-      droneOsc.connect(g); g.connect(audioCtx.destination);
-      droneOsc.start();
-    } else if (!musicOn && droneOsc) {
-      droneOsc.stop(); droneOsc = null;
+    <button onclick="openShop()" style="border-color:#ffcc00;">GLOBAL SURVIVAL SHOP</button>
+  </div>
+
+  <!-- 2. GLOBAL GEAR SHOP -->
+  <div id="shopScreen" class="screen hidden">
+    <div class="panel">
+      <h2 style="color:#ffcc00; margin-top:0;">GLOBAL SURVIVAL SHOP</h2>
+      <p style="font-size:13px; color:#aaa;">Upgrades apply permanently across all 3 level sets.</p>
+      <div class="game-grid" id="shopGrid" style="margin-top:15px;"></div>
+      <button onclick="showScreen('hubScreen')">BACK TO CAMPAIGNS</button>
+    </div>
+  </div>
+
+  <!-- 3. LEVEL COMPLETE / GAME OVER SCREEN -->
+  <div id="endScreen" class="screen hidden">
+    <h1 id="endTitle">LEVEL COMPLETE</h1>
+    <p id="endMsg" class="subtitle">You survived.</p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button id="nextLvlBtn" class="hidden" style="border-color:#44ff44;">NEXT LEVEL</button>
+      <button id="retryBtn">PLAY AGAIN</button>
+      <button onclick="returnToHub()">CAMPAIGN SELECT</button>
+    </div>
+  </div>
+
+  <!-- THREE.JS -->
+  <script src="https://cloudflare.com"></script>
+  <script>
+    // ==========================================
+    // 1. SAVE DATA & CAMPAIGN UNLOCKS
+    // ==========================================
+    let save = JSON.parse(localStorage.getItem('nightmareCampaignSave')) || {
+      tokens: 50,
+      batteryLvl: 0,
+      bootsLvl: 0,
+      pulseLvl: 0,
+      unlocked: { asylum: 1, backrooms: 1, nightshift: 1 }
+    };
+
+    function persist() {
+      localStorage.setItem('nightmareCampaignSave', JSON.stringify(save));
+      document.getElementById('tokenDisplay').textContent = save.tokens;
+      updateCampaignButtons();
     }
-    showModal("Scary Music", `<p>Background horror ambience is now <b>${musicOn ? "ON" : "OFF"}</b>.</p>`);
-  }
 
-  function toggleFullScreen() {
-    playClick();
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
-    else document.exitFullscreen().catch(()=>{});
-  }
-
-  function showModal(title, html, showClose = true) {
-    const m = document.getElementById('modal');
-    const c = document.getElementById('modal-content');
-    c.innerHTML = `<h2>${title}</h2>${html}${showClose ? '<br><button class="ui-btn" onclick="closeModal()">Close</button>' : ''}`;
-    m.style.display = 'flex';
-  }
-  function closeModal() { playClick(); document.getElementById('modal').style.display = 'none'; }
-
-  // MENU HOTSPOTS
-  document.getElementById('btn-music').onclick = toggleMusic;
-  document.getElementById('btn-fullscreen').onclick = toggleFullScreen;
-  document.getElementById('hud-fs-btn').onclick = toggleFullScreen;
-
-  document.getElementById('btn-settings').onclick = () => {
-    playClick();
-    showModal("Settings & Admin Code", `
-      <p>Enter Secret Admin Code to unlock the hidden character & universal weapon:</p>
-      <input id="admin-input" placeholder="Enter code..." />
-      <br><button class="ui-btn" onclick="redeemCode()">Redeem Code</button>
-    `);
-  };
-
-  window.redeemCode = () => {
-    playClick();
-    const val = document.getElementById('admin-input').value.trim().toLowerCase();
-    if (val === "luke and grant") {
-      unlockedSecret = true;
-      equippedWeapon = "Admin Soul Blade (All Skins)";
-      saveProgress();
-      showModal("ADMIN CODE ACCEPTED!", "<p>Unlocked <b>The Red Woods Guardian</b> secret character AND the <b>Admin Soul Blade</b>—usable on ANY skin!</p>");
-    } else {
-      showModal("Wrong Code", "<p>Invalid code. Hint: Enter the two tutorial helpers' names (<b>Luke and Grant</b>).</p>");
+    function updateCampaignButtons() {
+      ['asylum', 'backrooms', 'nightshift'].forEach(camp => {
+        const maxLvl = save.unlocked[camp] || 1;
+        const label = camp === 'nightshift' ? 'NIGHT' : 'LEVEL';
+        document.getElementById(`${camp}Badge`).textContent = `UNLOCKED: ${label} ${maxLvl} / 3`;
+        document.getElementById(`${camp}L2`).disabled = maxLvl < 2;
+        document.getElementById(`${camp}L3`).disabled = maxLvl < 3;
+      });
     }
-  };
+    persist();
 
-  document.getElementById('btn-shop').onclick = () => {
-    playClick();
-    showModal(`Lobby Shop (Coins: ${coins})`, `
-      <p><b>Hunter Pack</b> - Starts with Bear Trap (30 Coins)</p>
-      <button class="ui-btn" onclick="buyPack('Hunter Skin', 'Bear Trap', 30)">Buy Pack</button>
-      <p><b>Ranger Pack</b> - Starts with Flare Gun (40 Coins)</p>
-      <button class="ui-btn" onclick="buyPack('Ranger Skin', 'Flare Gun', 40)">Buy Pack</button>
+    const UPGRADES = [
